@@ -95,9 +95,9 @@ button.secondary{background:#fff;color:#17324c}button:disabled{opacity:.45;curso
   }
   function addDate(){
     ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#58331d';
-    ctx.shadowColor='#fff4d5';ctx.shadowBlur=1;ctx.font='bold 27px Georgia,serif';
+    ctx.shadowColor='#fff4d5';ctx.shadowBlur=1;ctx.font='bold 35px Georgia,serif';
     // Center of the blank cream plaque in winter-frame.png.
-    ctx.fillText(dateText(),W*0.5,H*0.895);ctx.restore();
+    ctx.fillText(dateText(),W*0.5,H*0.995);ctx.restore();
   }
   const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   async function capture(){
