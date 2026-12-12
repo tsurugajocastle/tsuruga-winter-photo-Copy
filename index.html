@@ -4,231 +4,141 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#102b49">
-<title>Tsuruga Castle Winter Photo</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Tsurugajo Castle Winter Memories Photo Booth</title>
 <style>
-:root { color-scheme: light; --navy:#102b49; --gold:#e9c77a; --cream:#fff8e8; }
-* { box-sizing:border-box; }
-body { margin:0; min-height:100vh; background:linear-gradient(160deg,#102b49,#244d70); color:white; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
-main { width:min(100%,650px); margin:auto; padding:22px 16px 32px; text-align:center; }
-h1 { margin:4px 0 2px; font-size:clamp(1.55rem,5vw,2.2rem); }
-.sub { margin:0 0 18px; color:#e5edf5; }
-.stage { position:relative; width:min(100%,560px); margin:0 auto 16px; aspect-ratio:1; overflow:hidden; border-radius:18px; background:#111; box-shadow:0 12px 36px #0006; }
-video, #preview, #frame { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-#preview { display:none; }
-#frame { pointer-events:none; object-fit:fill; }
-#datePreview { position:absolute; z-index:3; left:68.5%; top:92.0%; width:23%; color:#58331d; font-weight:750; font-size:clamp(10px,2.9vw,17px); letter-spacing:.03em; transform:translateX(-2%); pointer-events:none; }
-.controls { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin:14px auto; }
-button { border:0; border-radius:999px; padding:13px 19px; min-height:46px; font-size:1rem; font-weight:700; cursor:pointer; background:var(--gold); color:#182b3c; }
-button.secondary { background:#fff; color:#17324c; }
-button:disabled { opacity:.45; cursor:not-allowed; }
-.note { color:#e3edf5; font-size:.88rem; line-height:1.5; max-width:520px; margin:12px auto; }
-#message { min-height:1.5em; color:#fff2cc; font-size:.92rem; }
-#resultActions { display:none; }
-#resultActions a { display:inline-block; padding:13px 20px; border-radius:999px; background:#fff; color:#17324c; text-decoration:none; font-weight:750; }
-.small { font-size:.78rem; color:#d2dfeb; margin-top:22px; }
-#countdown { position:absolute; inset:0; z-index:4; display:none; place-items:center; background:#06172a55; font-size:clamp(4rem,20vw,8rem); font-weight:900; text-shadow:0 4px 18px #000; }
-@media (max-width:420px) { main{padding:16px 10px 26px} .stage{border-radius:12px} button{padding:12px 16px} }
+:root{color-scheme:light;--navy:#102b49;--gold:#e9c77a;--cream:#fff8e8}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(160deg,#102b49,#244d70);color:#fff;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{width:min(100%,650px);margin:auto;padding:20px 14px 30px;text-align:center}
+h1{margin:4px 0;font-size:clamp(1.45rem,5vw,2.15rem);line-height:1.2}
+.sub{margin:5px 0 17px;color:#e5edf5;font-size:.98rem}
+.stage{position:relative;width:min(100%,560px);margin:0 auto 15px;aspect-ratio:1199/1312;overflow:hidden;border-radius:18px;background:#111;box-shadow:0 12px 36px #0006;isolation:isolate}
+#camera,#photoCanvas,#frame{position:absolute;inset:0;width:100%;height:100%}
+#camera{object-fit:cover;display:block}
+#photoCanvas{display:none;object-fit:contain}
+#frame{z-index:2;object-fit:fill;pointer-events:none}
+#countdown{position:absolute;z-index:4;inset:0;display:none;place-items:center;background:#06172a55;font-size:clamp(4rem,20vw,8rem);font-weight:900;text-shadow:0 4px 18px #000}
+.controls{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:13px auto}
+button,.save-link{border:0;border-radius:999px;padding:12px 17px;min-height:46px;font-size:1rem;font-weight:750;cursor:pointer;background:var(--gold);color:#182b3c;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button.secondary{background:#fff;color:#17324c}button:disabled{opacity:.45;cursor:not-allowed}
+#resultActions{display:none}
+.note{color:#e3edf5;font-size:.88rem;line-height:1.5;max-width:520px;margin:12px auto}
+#message{min-height:1.5em;color:#fff2cc;font-size:.93rem}
+.small{font-size:.78rem;color:#d2dfeb;margin-top:20px}
+@media(max-width:420px){main{padding:15px 9px 24px}.stage{border-radius:12px}button,.save-link{padding:11px 14px;font-size:.94rem}}
 </style>
 </head>
 <body>
 <main>
   <h1>鶴ヶ城 冬の思い出</h1>
-  <p class="sub">Tsuruga Castle Winter Memories · 無料の記念写真</p>
-
+  <p class="sub">Tsurugajo Castle Winter Memories · 無料の記念写真</p>
   <div class="stage" id="stage">
     <video id="camera" autoplay playsinline muted></video>
-    <canvas id="preview"></canvas>
-    <img id="frame" src="winter-frame.png" alt="">
-    <div id="datePreview"></div>
+    <canvas id="photoCanvas"></canvas>
+    <img id="frame" src="winter-frame.png" alt="Tsurugajo Castle winter photo frame">
     <div id="countdown"></div>
   </div>
-
   <div class="controls" id="cameraControls">
     <button id="start">カメラを起動 / Start camera</button>
-    <button id="switch" class="secondary" disabled>カメラ切替 / Flip</button>
+    <button id="switch" class="secondary" disabled>カメラ切替 / Flip camera</button>
     <button id="capture" disabled>撮影 / Take photo</button>
   </div>
   <div class="controls" id="resultActions">
-    <a id="download" download="tsuruga-castle-winter-photo.png">写真を保存 / Save photo</a>
+    <button id="save">写真を保存・共有 / Save or share</button>
     <button id="retake" class="secondary">撮り直す / Retake</button>
   </div>
   <p id="message" role="status" aria-live="polite">「カメラを起動」を押して始めてください。</p>
-  <p class="note">写真はこの端末上で合成され、サーバーには送信されません。保存するには撮影後に「写真を保存」を押してください。</p>
+  <p class="note">撮影した写真はこの端末内で合成され、サーバーには送信されません。iPhoneでは「保存・共有」を押し、共有メニューから「画像を保存」を選んでください。</p>
   <p class="small">会津若松 · AIZU-WAKAMATSU</p>
 </main>
-
 <script>
 (() => {
-  const video = document.getElementById('camera');
-  const frame = document.getElementById('frame');
-  const canvas = document.getElementById('preview');
-  const ctx = canvas.getContext('2d');
-  const dateEl = document.getElementById('datePreview');
-  const countdownEl = document.getElementById('countdown');
-  const startBtn = document.getElementById('start');
-  const switchBtn = document.getElementById('switch');
-  const captureBtn = document.getElementById('capture');
-  const retakeBtn = document.getElementById('retake');
-  const download = document.getElementById('download');
-  const resultActions = document.getElementById('resultActions');
-  const cameraControls = document.getElementById('cameraControls');
-  const message = document.getElementById('message');
-  const SIZE = 1080;
-  let stream = null;
-  let facing = 'environment';
-  let showingResult = false;
-  let photoFile = null;
-  let photoUrl = null;
+  const video=document.getElementById('camera');
+  const frame=document.getElementById('frame');
+  const canvas=document.getElementById('photoCanvas');
+  const ctx=canvas.getContext('2d');
+  const countdownEl=document.getElementById('countdown');
+  const startBtn=document.getElementById('start');
+  const switchBtn=document.getElementById('switch');
+  const captureBtn=document.getElementById('capture');
+  const saveBtn=document.getElementById('save');
+  const retakeBtn=document.getElementById('retake');
+  const resultActions=document.getElementById('resultActions');
+  const cameraControls=document.getElementById('cameraControls');
+  const message=document.getElementById('message');
+  const W=1199, H=1312;
+  let stream=null, facing='environment', photoBlob=null, photoUrl=null, busy=false;
+  const dateText=()=>{const d=new Date();return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`};
 
-  const dateText = () => {
-    const d = new Date();
-    return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
-  };
-  dateEl.textContent = dateText();
-  setInterval(() => { dateEl.textContent = dateText(); }, 60000);
-
-  async function startCamera() {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      message.textContent = 'カメラを利用できません。HTTPSのページを開いているか確認してください。';
-      return;
-    }
-    try {
-      if (stream) stream.getTracks().forEach(t => t.stop());
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio:false,
-        video:{ facingMode:{ideal:facing}, width:{ideal:1920}, height:{ideal:1920} }
-      });
-      video.srcObject = stream;
-      await video.play();
-      video.style.display = 'block';
-      canvas.style.display = 'none';
-      frame.style.display = 'block';
-      dateEl.style.display = 'block';
-      captureBtn.disabled = false;
-      switchBtn.disabled = false;
-      startBtn.textContent = 'カメラ再起動 / Restart';
-      message.textContent = 'Akabekoの横に立って、枠の中におさまってください！';
-      showingResult = false;
-    } catch (e) {
-      message.textContent = 'カメラを起動できませんでした。ブラウザのカメラ許可を確認してください。';
-    }
+  function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}video.srcObject=null;}
+  async function startCamera(){
+    if(!navigator.mediaDevices?.getUserMedia){message.textContent='カメラを利用できません。HTTPSのページを開いてください。';return;}
+    startBtn.disabled=true; message.textContent='カメラを準備しています…';
+    try{
+      stopCamera();
+      stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facing},width:{ideal:1920},height:{ideal:1920}}});
+      video.srcObject=stream; await video.play();
+      video.style.transform=facing==='user'?'scaleX(-1)':'none';
+      captureBtn.disabled=false;switchBtn.disabled=false;startBtn.textContent='カメラ再起動 / Restart camera';
+      message.textContent='枠の中に入って、撮影ボタンを押してください！';
+    }catch(err){
+      message.textContent=err.name==='NotAllowedError'?'カメラの使用を許可してください。':'カメラを起動できませんでした。HTTPSとブラウザのカメラ設定をご確認ください。';
+    }finally{startBtn.disabled=false;}
   }
-
-  function drawCover(source, targetCtx) {
-    const sw = source.videoWidth || source.width;
-    const sh = source.videoHeight || source.height;
-    const side = Math.min(sw, sh);
-    const sx = (sw-side)/2, sy = (sh-side)/2;
-    targetCtx.drawImage(source, sx, sy, side, side, 0, 0, SIZE, SIZE);
+  function drawCover(source,targetCtx){
+    const sw=source.videoWidth||source.width, sh=source.videoHeight||source.height;
+    const targetRatio=W/H, sourceRatio=sw/sh;let sx=0,sy=0,cw=sw,ch=sh;
+    if(sourceRatio>targetRatio){cw=sh*targetRatio;sx=(sw-cw)/2;}else{ch=sw/targetRatio;sy=(sh-ch)/2;}
+    if(facing==='user'){targetCtx.save();targetCtx.translate(W,0);targetCtx.scale(-1,1);targetCtx.drawImage(source,sx,sy,cw,ch,0,0,W,H);targetCtx.restore();}
+    else targetCtx.drawImage(source,sx,sy,cw,ch,0,0,W,H);
   }
-
-  function addDate(targetCtx) {
-    // The date replaces the YYYY.MM.DD placeholder inside the illustrated plaque.
-    targetCtx.save();
-    targetCtx.textAlign = 'center';
-    targetCtx.textBaseline = 'middle';
-    // Light cream patch hides the printed YYYY.MM.DD placeholder.
-    targetCtx.fillStyle = '#fff1d7';
-    targetCtx.fillRect(770, 985, 190, 43);
-    targetCtx.fillStyle = '#58331d';
-    targetCtx.font = 'bold 34px Georgia, serif';
-    targetCtx.fillText(dateText(), 865, 1007);
-    targetCtx.restore();
+  function addDate(){
+    ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#58331d';
+    ctx.shadowColor='#fff4d5';ctx.shadowBlur=1;ctx.font='bold 27px Georgia,serif';
+    // Center of the blank cream plaque in winter-frame.png.
+    ctx.fillText(dateText(),W*0.5,H*0.895);ctx.restore();
   }
-
-  async function capture() {
-    if (!stream || !video.videoWidth) return;
-    captureBtn.disabled = true;
-    for (let n=3; n>0; n--) {
-      countdownEl.style.display = 'grid';
-      countdownEl.textContent = n;
-      await new Promise(r => setTimeout(r, 700));
+  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  async function capture(){
+    if(!stream||!video.videoWidth||busy)return;busy=true;captureBtn.disabled=true;switchBtn.disabled=true;
+    try{
+      for(let n=3;n>0;n--){countdownEl.style.display='grid';countdownEl.textContent=n;await wait(750);}
+      countdownEl.style.display='none';canvas.width=W;canvas.height=H;
+      drawCover(video,ctx);
+      // The PNG has a transparent photo opening; draw it over the live camera image.
+      ctx.drawImage(frame,0,0,W,H);addDate();
+      photoBlob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+      if(!photoBlob)throw new Error('Could not create image');
+      if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=URL.createObjectURL(photoBlob);
+      video.style.display='none';canvas.style.display='block';frame.style.display='none';
+      cameraControls.style.display='none';resultActions.style.display='flex';
+      message.textContent='写真ができました！「保存・共有」を押してください。';
+      stopCamera();
+    }catch(err){message.textContent='写真を作成できませんでした。もう一度お試しください。';captureBtn.disabled=false;switchBtn.disabled=false;}
+    finally{countdownEl.style.display='none';busy=false;}
+  }
+  async function savePhoto(){
+    if(!photoBlob)return;
+    const filename=`tsurugajo-winter-${dateText().replaceAll('.','-')}.png`;
+    const file=new File([photoBlob],filename,{type:'image/png'});
+    if(navigator.canShare?.({files:[file]})&&navigator.share){
+      try{await navigator.share({files:[file],title:'Tsurugajo Castle Winter Memories'});message.textContent='共有メニューから「画像を保存」を選べます。';return;}
+      catch(err){if(err.name==='AbortError')return;}
     }
-    countdownEl.style.display = 'none';
-    canvas.width = SIZE; canvas.height = SIZE;
-    drawCover(video, ctx);
-    ctx.drawImage(frame, 0, 0, SIZE, SIZE);
-    addDate(ctx);
-    const stamp = dateText().replaceAll('.','-');
-    const filename = `tsuruga-castle-${stamp}.png`;
-
-    // Create a real PNG file. This works more reliably with iOS sharing
-    // than asking Safari to download a Base64 data URL.
-    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-    if (!blob) {
-      message.textContent = '写真を作成できませんでした。もう一度お試しください。';
-      captureBtn.disabled = false;
-      return;
-    }
-    photoFile = new File([blob], filename, { type: 'image/png' });
-    if (photoUrl) URL.revokeObjectURL(photoUrl);
-    photoUrl = URL.createObjectURL(blob);
-    download.href = photoUrl;
-    download.download = filename;
-    video.style.display = 'none';
-    canvas.style.display = 'block';
-    frame.style.display = 'none';
-    dateEl.style.display = 'none';
-    cameraControls.style.display = 'none';
-    resultActions.style.display = 'flex';
-    message.textContent = 'できあがり！写真を保存してください。 / Your photo is ready!';
-    showingResult = true;
+    const a=document.createElement('a');a.href=photoUrl;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+    message.textContent='写真をダウンロードしました。iPhoneで開いた場合は共有メニューから「画像を保存」を選んでください。';
   }
-
-  function retake() {
-    canvas.style.display = 'none';
-    video.style.display = 'block';
-    frame.style.display = 'block';
-    dateEl.style.display = 'block';
-    cameraControls.style.display = 'flex';
-    resultActions.style.display = 'none';
-    captureBtn.disabled = false;
-    message.textContent = 'もう一度撮影できます。 / Ready for another photo!';
-    showingResult = false;
+  function retake(){
+    if(photoUrl){URL.revokeObjectURL(photoUrl);photoUrl=null;}photoBlob=null;
+    canvas.style.display='none';video.style.display='block';frame.style.display='block';
+    cameraControls.style.display='flex';resultActions.style.display='none';captureBtn.disabled=!stream;switchBtn.disabled=!stream;
+    if(!stream)startCamera();else message.textContent='もう一度撮影できます！';
   }
-
-  startBtn.addEventListener('click', startCamera);
-  switchBtn.addEventListener('click', async () => {
-    facing = facing === 'environment' ? 'user' : 'environment';
-    await startCamera();
-  });
-  captureBtn.addEventListener('click', capture);
-  retakeBtn.addEventListener('click', retake);
-
-  download.addEventListener('click', (event) => {
-    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
-      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-
-    if (!isIOS) return; // Keep the regular download on Android and desktop.
-
-    event.preventDefault();
-    if (!photoFile || !photoUrl) return;
-
-    // Call share() directly from the tap handler so iOS retains the
-    // user gesture required to open the native share sheet.
-    if (navigator.share && navigator.canShare && navigator.canShare({ files: [photoFile] })) {
-      navigator.share({
-        files: [photoFile],
-        title: 'Tsuruga Castle Winter Photo'
-      }).then(() => {
-        message.textContent = '共有メニューから「画像を保存」を選んでください。 / Choose “Save Image” in the share sheet.';
-      }).catch((error) => {
-        if (error.name !== 'AbortError') {
-          message.textContent = '保存できない場合は、もう一度お試しください。';
-        }
-      });
-    } else {
-      // Older iOS versions: show the image so visitors can long-press it.
-      const opened = window.open(photoUrl, '_blank');
-      if (!opened) window.location.href = photoUrl;
-      message.textContent = '画像を長押しして「写真に保存」を選んでください。 / Touch and hold the image, then choose Save to Photos.';
-    }
-  });
-
-  window.addEventListener('pagehide', () => {
-    if (stream) stream.getTracks().forEach(t=>t.stop());
-    if (photoUrl) URL.revokeObjectURL(photoUrl);
-  });
+  startBtn.addEventListener('click',startCamera);
+  switchBtn.addEventListener('click',async()=>{facing=facing==='environment'?'user':'environment';await startCamera();});
+  captureBtn.addEventListener('click',capture);saveBtn.addEventListener('click',savePhoto);retakeBtn.addEventListener('click',retake);
+  window.addEventListener('pagehide',()=>{stopCamera();if(photoUrl)URL.revokeObjectURL(photoUrl);});
 })();
 </script>
 </body>
